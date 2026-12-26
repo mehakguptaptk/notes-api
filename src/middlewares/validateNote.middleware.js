@@ -1,4 +1,5 @@
-function validateNotes(title,content) {
+import { ApiError } from "../utils/ApiError.js";
+function validateNotes(title, content) {
   if (typeof (title) !== "string" ||
     typeof (content) !== "string" ||
     (!title.trim())
@@ -10,11 +11,9 @@ function validateNotes(title,content) {
 
 function validateNotesMiddleware(req, res, next) {
   if (!validateNotes(req.body.title, req.body.content)) {
-    return res.status(400).json({
-      "message":"invalid note"
-    })
+    return next(new ApiError(400, "Invalid note data"));
   }
-  next()
+  next();
 }
 
 export { validateNotesMiddleware };

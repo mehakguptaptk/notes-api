@@ -1,5 +1,6 @@
 import { Note } from "../models/note.models.js";
 import { ApiError } from "../utils/ApiError.js";
+import { ApiResponse } from "../utils/ApiResponse.js";
 
 // fun for creating a note
 const createNote = async (req, res,next)=>{
@@ -7,7 +8,7 @@ const createNote = async (req, res,next)=>{
     const  {title,content}=req.body
     // dont pass whole body only pass title and content
     const note = await Note.create({title,content});
-    res.status(201).json(note)
+    res.status(201).json(new ApiResponse(201,note,"Note created successfully"))
   }
   catch (error) {
     next(error);
@@ -19,7 +20,7 @@ const getAllNotes = async(req,res,next)=> {
   // getting whole array of notes
   try {
     const notes = await Note.find();
-    return res.status(200).json(notes)
+    return res.status(200).json(new ApiResponse(200,notes,"Notes fetched successfully"));
   }
   catch (error) {
     next(error);
@@ -34,7 +35,7 @@ const getNoteById = async (req, res,next) => {
       if (!note) {
         throw new ApiError(404, "Note not found");
       }
-    return res.status(200).json(note);
+    return res.status(200).json(new ApiResponse(200,note,"Note fetched successfully"));
   }
   catch (error) {
     next(error);
@@ -55,7 +56,7 @@ const updateNote = async (req, res,next) => {
       if (!note) {
         throw new ApiError(404, "Note not found");
       }
-    return res.status(200).json(note);
+    return res.status(200).json(new ApiResponse(200,note,"Note updated successfully"));
 
   }
   catch (error) {
@@ -71,7 +72,7 @@ const deleteNote = async (req, res,next) => {
     if (!note) {
       throw new ApiError(404, "Note not found");
     }
-    return res.status(200).json({ "message": "Note Successfully Deleted" })
+    return res.status(200).json(new ApiResponse(200,null,"Successfully deleted"))
   }
   catch (error) {
     next(error);
