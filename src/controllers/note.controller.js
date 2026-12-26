@@ -1,7 +1,8 @@
 import { Note } from "../models/note.models.js";
+import { ApiError } from "../utils/ApiError.js";
 
 // fun for creating a note
-const createNote = async (req, res)=>{
+const createNote = async (req, res,next)=>{
   try {
     const  {title,content}=req.body
     // dont pass whole body only pass title and content
@@ -9,54 +10,39 @@ const createNote = async (req, res)=>{
     res.status(201).json(note)
   }
   catch (error) {
-    if (error.name === 'ValidationError') {
-      return res.status(400).json({ message: error.message });
-    }
-    if (error.name === 'MongoNetworkError') {
-      return res.status(503).json({ message: 'Database unavailable' });
-    }
-    console.error(error);
-    res.status(500).json({ "message": "Internal Server Error" });
+    next(error);
   }
 }
 
 // fn for getting all notes
-const getAllNotes = async(req,res)=> {
+const getAllNotes = async(req,res,next)=> {
   // getting whole array of notes
   try {
     const notes = await Note.find();
     return res.status(200).json(notes)
   }
   catch (error) {
-    console.error(error)
-    return res.status(500).json({
-      "message": "Internal Server Error"
-    });
+    next(error);
   }
 }
 
 // get note by id fn
-const getNoteById = async (req, res) => {
+const getNoteById = async (req, res,next) => {
   const id =(req.params.id)
   try {
     const note = await Note.findById(id);
-    if (!note) {
-      return res.status(404).json({"message":"Note not found"})
-    }
+      if (!note) {
+        throw new ApiError(404, "Note not found");
+      }
     return res.status(200).json(note);
   }
   catch (error) {
-    if (error.name === 'CastError') {
-      return res.status(400).json({ message: error.message })
-    }
-    else {
-      return res.status(500).json({"message":"Internal Server Error"})
-    }
+    next(error);
   }
 }
 
 // for updating an already existing note
-const updateNote = async (req, res) => {
+const updateNote = async (req, res,next) => {
   const id = req.params.id
   try {
     const { title, content } = req.body;
@@ -65,43 +51,30 @@ const updateNote = async (req, res) => {
       { title, content },
       { returnDocument:'after', runValidators: true }
     ); 
-    if (!note) {
       // notes do not existing
-      // chianing
-      return res.status(404).json({
-        "message": "note do not exist"
-      })
-    }
+      if (!note) {
+        throw new ApiError(404, "Note not found");
+      }
     return res.status(200).json(note);
 
   }
   catch (error) {
-    if (error.name === 'ValidationError' || error.name==='CastError') {
-      return res.status(400).json({ message: error.message });
-    }
-    console.error(error);
-    return res.status(500).json({
-      "message":"Internal Server CastError"
-    })
+    next(error);
   }
 }
 
 // for deleting a note
-const deleteNote = async (req, res) => {
+const deleteNote = async (req, res,next) => {
   const id = (req.params.id)
   try {
     const note = await Note.findByIdAndDelete(id)
     if (!note) {
-      return res.status(404).json({ "message": "Note not found" })
+      throw new ApiError(404, "Note not found");
     }
     return res.status(200).json({ "message": "Note Successfully Deleted" })
   }
   catch (error) {
-    if (error.name === 'CastError') {
-      return res.status(400).json({ message: error.message })
-    }
-    console.error(error);
-    return res.status(500).json({ "message": "Internal Server Error" })
+    next(error);
   }
 }
 
